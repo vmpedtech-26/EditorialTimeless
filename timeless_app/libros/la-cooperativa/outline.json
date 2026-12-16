@@ -1,0 +1,228 @@
+{
+  "title": "Pileta catorce",
+  "premise": "A nueve días de la vendimia, Néstor Aguilera, contador de una cooperativa del este de Mendoza, mide una pileta que en los libros está llena de vino y saca la plomada limpia. El balance que declara ese vino lleva su firma, y cuando entre la uva nueva ya no habrá forma de probar que faltaba.",
+  "themes": [
+    "lo que se firma sin mirar",
+    "una comunidad que prefiere no saber",
+    "la lealtad y el precio de las deudas"
+  ],
+  "setting": "Colonia Retamal, departamento de San Martín, este de Mendoza, febrero. Piletas de hormigón revestidas en epoxi con boca arriba y pasarela de hierro; turnos de riego por acequia con horario anotado; calor de treinta y ocho grados y viento zonda; una balanza de camiones a la entrada de la bodega.",
+  "narrator": "Tercera persona cercana a Néstor, en presente, seca y precisa, con la cabeza de alguien que cuenta litros, horas y firmas. Humor mínimo y amargo. El voseo solo en los diálogos.",
+  "characters": [
+    {
+      "name": "Néstor Aguilera",
+      "role": "contador de la cooperativa desde hace nueve años, cincuenta y dos años",
+      "want": "probar cuánto vino falta antes de que entre la primera uva",
+      "fear": "que su firma en el balance de junio lo convierta en el único responsable",
+      "arc": "de firmar planillas que otros llenan a abrir una válvula delante de todos"
+    },
+    {
+      "name": "Alberto Zanetti",
+      "role": "presidente de la cooperativa hace catorce años, sesenta y siete, padrino de la hija de Néstor",
+      "want": "llegar a la vendimia sin que el banco se entere y salvar el crédito de cosecha de ciento cuarenta socios",
+      "fear": "que la cooperativa se remate con él al mando",
+      "arc": "de padrino paciente a hombre dispuesto a dejar a alguien dentro de una pileta"
+    },
+    {
+      "name": "Darío Ortubia",
+      "role": "encargado de bodega, treinta y nueve años",
+      "want": "conservar el puesto y la casa que la cooperativa le presta",
+      "fear": "el tufo de las piletas, que casi lo mata de chico detrás de su padre",
+      "arc": "de vigilar al contador a abrirle la tapa"
+    },
+    {
+      "name": "Delia Bonvín",
+      "role": "síndica de la cooperativa, viuda, setenta y un años",
+      "want": "que las actas sigan en orden",
+      "fear": "que se sepa desde cuándo firma sin subir a la pasarela",
+      "arc": "parece la aliada de Néstor y resulta la que avaló cada medición"
+    },
+    {
+      "name": "Mirta Funes",
+      "role": "esposa de Néstor, maestra jardinera, hija de un socio",
+      "want": "que su padre no pierda la finca",
+      "fear": "que Néstor pregunte de dónde salió el adelanto de su padre",
+      "arc": "de callar a decir lo que sabía"
+    },
+    {
+      "name": "Walter Funes",
+      "role": "cuñado de Néstor, socio, maneja un camión cisterna",
+      "want": "pagar el tractor antes de marzo",
+      "fear": "ir preso y dejar a sus chicos",
+      "arc": "de hacer chistes en la mesa a amenazar a su cuñado"
+    },
+    {
+      "name": "Anselmo Páez",
+      "role": "encargado de bodega retirado en agosto, sesenta y seis años, ahora arregla bicicletas",
+      "want": "que no lo vuelvan a meter",
+      "fear": "lo mismo que le pasó a su perro",
+      "arc": "de no abrir la puerta a prestar su cuaderno"
+    },
+    {
+      "name": "Yanina Ocaño",
+      "role": "carga los pesajes de la balanza, veintiocho años",
+      "want": "cobrar la temporada e irse a San Juan",
+      "fear": "que su usuario figure en los remitos borrados",
+      "arc": "de mirar para otro lado a guardar una copia"
+    },
+    {
+      "name": "Rocío Aguilera",
+      "role": "hija de Néstor, veinte años, estudia en la ciudad",
+      "want": "que su padre le gire la plata del alquiler",
+      "fear": "que en su casa pase algo y no le cuenten",
+      "arc": "es la voz de lo que Néstor tiene que perder"
+    }
+  ],
+  "chapters": [
+    {
+      "index": 1,
+      "title": "La plomada",
+      "arc": "Un domingo, antes de que llegue nadie, el contador sube a medir.",
+      "key_events": [
+        "La cinta con plomada de bronce sale de la catorce y el pañuelo queda blanco",
+        "Quedan nueve días para la vendimia",
+        "El balance de junio con su firma declara esa pileta llena"
+      ],
+      "scene_goal": "Medir cuatro piletas y volver a su escritorio antes de las siete",
+      "obstacle": "Ortubia llega antes de hora y la escalera ya no está",
+      "turn": "Ortubia sabe que Néstor vio la catorce",
+      "hook": "Ortubia, abajo, con la escalera acostada en el piso, pregunta quién lo mandó a medir",
+      "narrative_function": "incidente_desencadenante"
+    },
+    {
+      "index": 2,
+      "title": "Junio",
+      "arc": "Una cuenta en la mesa del comedor y un almuerzo en casa del presidente.",
+      "key_events": [
+        "Faltan doscientos doce mil litros repartidos en cuatro piletas",
+        "Zanetti le pide que mida de nuevo después de la cosecha",
+        "Con la uva nueva la diferencia desaparece"
+      ],
+      "scene_goal": "Que Zanetti ordene una medición oficial",
+      "obstacle": "El balance lo firmó Néstor",
+      "turn": "Entiende que, si denuncia, el primer nombre es el suyo",
+      "hook": "Zanetti le manda saludos de Delia, que ya sabe que subió, cuando Néstor no se lo contó a nadie",
+      "narrative_function": "desarrollo"
+    },
+    {
+      "index": 3,
+      "title": "Bicicletas",
+      "arc": "El antiguo encargado de bodega ahora arregla bicicletas y no quiere hablar.",
+      "key_events": [
+        "Páez no quiere hablar",
+        "Le da un cabo de vela para las piletas",
+        "Menciona que a su perro lo encontró envenenado en agosto"
+      ],
+      "scene_goal": "Saber desde cuándo falta el vino",
+      "obstacle": "Páez tiene miedo",
+      "turn": "El faltante viene de antes de junio",
+      "hook": "En su casa hay un cajón de uva con la fotocopia de su balance firmado debajo de los racimos",
+      "narrative_function": "desarrollo"
+    },
+    {
+      "index": 4,
+      "title": "Remitos",
+      "arc": "En la casilla de la balanza hay registros de camiones que nadie recuerda.",
+      "key_events": [
+        "Salidas nocturnas en septiembre y octubre",
+        "Una fraccionadora que no figura entre los clientes",
+        "El usuario de Yanina aparece en cada una"
+      ],
+      "scene_goal": "Copiar los registros de la balanza",
+      "obstacle": "Alguien los está borrando desde otra máquina",
+      "turn": "Solo queda lo que Yanina imprimió",
+      "hook": "El cursor se mueve solo desde la oficina del presidente y cierra la ventana",
+      "narrative_function": "desarrollo"
+    },
+    {
+      "index": 5,
+      "title": "Turno de agua",
+      "arc": "Miércoles de noche, durante el turno de riego.",
+      "key_events": [
+        "La bomba trabaja con agua de la acequia durante el turno de riego",
+        "Piensan completar niveles antes de la inspección",
+        "Walter está ahí"
+      ],
+      "scene_goal": "Fotografiar la maniobra",
+      "obstacle": "La luz de la playa y el perro del sereno",
+      "turn": "La familia de su mujer está adentro",
+      "hook": "El que sostiene la manguera es Walter y lo saluda por su nombre",
+      "narrative_function": "crisis"
+    },
+    {
+      "index": 6,
+      "title": "La mesa",
+      "arc": "Un cumpleaños en familia y una conversación lavando los platos.",
+      "key_events": [
+        "Walter explica sin explicar de dónde salieron los adelantos",
+        "El alquiler de Rocío salió de ahí",
+        "Walter lo amenaza lavando los platos"
+      ],
+      "scene_goal": "Saber qué sabe Mirta",
+      "obstacle": "Nadie habla del tema en la mesa",
+      "turn": "La casa deja de ser un lugar seguro",
+      "hook": "Mirta dice que ella sabía de dónde salía la plata de su padre",
+      "narrative_function": "crisis"
+    },
+    {
+      "index": 7,
+      "title": "La síndica",
+      "arc": "La vendimia se adelanta y queda un solo día.",
+      "key_events": [
+        "Redacta la nota con copia a la inspección",
+        "Delia le ofrece juntarse de noche en la bodega",
+        "En su libro de actas están todas las mediciones firmadas por ella"
+      ],
+      "scene_goal": "Dejar constancia con fecha antes de la vendimia",
+      "obstacle": "La síndica avaló tres años de mediciones sin subir",
+      "turn": "Zanetti adelanta la cosecha: la primera uva entra en dos días",
+      "hook": "Néstor ve la firma de Delia al pie de cada acta mientras ella echa llave a la puerta",
+      "narrative_function": "crisis"
+    },
+    {
+      "index": 8,
+      "title": "La vela",
+      "arc": "Una visita nocturna a la hilera vieja de la bodega.",
+      "key_events": [
+        "Le piden que baje a mirar el revestimiento",
+        "Recuerda la vela de Páez",
+        "La llama se apaga"
+      ],
+      "scene_goal": "Conservar las copias y salir de la bodega",
+      "obstacle": "Zanetti y la tapa abierta",
+      "turn": "Zanetti deja de fingir sin decir una palabra de más",
+      "hook": "La tapa se cierra sobre la pasarela y adentro queda encendida solo la pantalla del teléfono sin señal",
+      "narrative_function": "clímax"
+    },
+    {
+      "index": 9,
+      "title": "Candado",
+      "arc": "Una noche muy larga.",
+      "key_events": [
+        "El gas sube desde el fondo",
+        "Golpea el hierro con la plomada",
+        "Ortubia abre y le entrega el cuaderno de Páez"
+      ],
+      "scene_goal": "Salir vivo",
+      "obstacle": "El candado y el aire",
+      "turn": "Ortubia cambia de lado",
+      "hook": "Suena la bocina del primer camión en la balanza",
+      "narrative_function": "clímax"
+    },
+    {
+      "index": 10,
+      "title": "Primer camión",
+      "arc": "La bendición de la primera uva, con todos los socios presentes.",
+      "key_events": [
+        "Lo que sale de la catorce es agua",
+        "Delia, Walter y Mirta miran",
+        "Néstor entrega el balance con su propia firma"
+      ],
+      "scene_goal": "Que todos vean antes de que descarguen la uva",
+      "obstacle": "Nadie quiere mirar",
+      "turn": "Ya no se puede deshacer",
+      "hook": "Con el agua por los tobillos, un socio viejo le pide que cierre y Néstor no saca la mano del volante",
+      "narrative_function": "resolución"
+    }
+  ]
+}
