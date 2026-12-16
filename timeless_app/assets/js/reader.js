@@ -793,9 +793,45 @@ async function claimGift(token) {
   }
 }
 
+function updateNav(idx) {
+  const ch = state.book.chapters[idx];
+  $('top-title').textContent = state.book.title;
+  $('top-ch').textContent = `Capítulo ${ch.id}`;
+  $('nav-info').textContent = `Capítulo ${ch.id} de ${state.book.chapters.length}`;
+  $('nav-title').textContent = ch.title;
+  $('btn-prev').disabled = idx === 0;
+  $('btn-next').disabled = idx === state.book.chapters.length - 1;
+}
+
+// Capítulo bloqueado para quien no tiene suscripción: en vez de un error,
+// la invitación a suscribirse (o, sin sesión, a entrar).
+function renderLockedChapter(idx) {
+  state.currentChapter = idx;
+  updateNav(idx);
+  const ch = state.book.chapters[idx];
+  const container = $('reading-content');
+  container.innerHTML = `
+    <div class="chapter-heading">
+      <h1 class="chapter-title">${escapeHtml(ch.title)}</h1>
+      <div class="chapter-desc">${escapeHtml(ch.desc || "")}</div>
+    </div>
+    <div class="invitation-cta">
+      <div class="cta-card" style="border: 1px solid var(--gold-faint); background: rgba(28, 28, 26, 0.6); backdrop-filter: blur(10px);">
+        <h3 style="color: var(--gold); font-family: var(--font-serif); font-size: 22px;">Este capítulo es para suscriptores</h3>
+        <p style="margin: 10px 0 20px; line-height: 1.5; color: var(--text-secondary);">El primer capítulo de cada libro es gratis. Para seguir leyendo elegí un plan: mensual, anual o familiar.</p>
+        <button data-action="go-subscribe" class="btn-accept-invitation" style="background: var(--gold); color: #1C1C1A; font-weight: bold; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase;">Ver planes</button>
+        <span class="cta-note" style="margin-top: 12px; color: var(--ink-faint);">Desde US$12 · Pago por período · Sin renovación automática</span>
+      </div>
+    </div>`;
+  container.style.opacity = '1';
+  window.scrollTo(0, 0);
+}
+
 async function renderPreview() {
   const ch = state.book.chapters[0];
   const container = $('reading-content');
+  state.currentChapter = 0;
+  updateNav(0);
 
   // El preview viene precalculado en el doc público (previewChapter) — nunca
   // desde el capítulo completo, que ya no llega al cliente sin suscripción.
@@ -832,12 +868,12 @@ async function renderPreview() {
   } else {
     ctaHtml = `
       <div class="cta-card" style="border: 1px solid var(--gold-faint); background: rgba(28, 28, 26, 0.6); backdrop-filter: blur(10px);">
-        <h3 style="color: var(--gold); font-family: var(--font-serif); font-size: 22px;">${fullFree ? 'Seguí con el capítulo 2' : 'Suscripción Requerida'}</h3>
-        <p style="margin: 10px 0 20px; line-height: 1.5; color: var(--text-secondary);">${fullFree ? 'Terminaste el primer capítulo, que es gratis. Suscribite para leer el resto de la obra, tomar notas y personalizar tu lectura.' : 'Esta obra es parte de la colección exclusiva de Timeless. Adquiere una suscripción anual para disfrutar de lectura ilimitada, tomar notas y personalizar tu experiencia.'}</p>
+        <h3 style="color: var(--gold); font-family: var(--font-serif); font-size: 22px;">${fullFree ? 'Seguí con el capítulo 2' : 'Seguí leyendo'}</h3>
+        <p style="margin: 10px 0 20px; line-height: 1.5; color: var(--text-secondary);">${fullFree ? 'Terminaste el primer capítulo, que es gratis. Suscribite para leer el resto del libro, tomar notas y personalizar tu lectura.' : 'Entrá con tu cuenta para leer gratis el primer capítulo completo, o suscribite para leer todo el catálogo.'}</p>
         <button data-action="go-subscribe" class="btn-accept-invitation" style="background: var(--gold); color: #1C1C1A; font-weight: bold; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; letter-spacing: 1px; text-transform: uppercase;">
-          Suscribirse por $89/año
+          Ver planes
         </button>
-        <span class="cta-note" style="margin-top: 12px; color: var(--ink-faint);">Pago por período · Sin renovación automática</span>
+        <span class="cta-note" style="margin-top: 12px; color: var(--ink-faint);">Desde US$12 · Pago por período · Sin renovación automática</span>
       </div>
     `;
   }
@@ -886,9 +922,9 @@ function showErrorState(msg) {
   $('reading-content').innerHTML = `
     <div style="text-align:center; padding:100px; font-family:var(--font-serif);">
       <div style="font-size: 50px; margin-bottom: 20px;">✉️</div>
-      <h2>${msg}</h2><br>
+      <h2>${escapeHtml(msg)}</h2><br>
       <p style="color:var(--text-muted); max-width:400px; margin: 0 auto 30px;">
-        Esta invitación podría haber expirado o requerir una cuenta de Timeless activa.
+        ${state.gift || new URLSearchParams(location.search).get('gift') ? 'Esta invitación podría haber vencido o necesitar una cuenta de Timeless.' : 'Volvé a la biblioteca y elegí otro libro.'}
       </p>
       <a href="index.html" class="btn-nav">Ir al Inicio</a>
     </div>`;
@@ -928,7 +964,7 @@ async function renderChapter(idx) {
         ch.content = `<p>Error de DRM: No se pudo descifrar el manuscrito local.</p>`;
       }
     } else {
-      container.innerHTML = `<div style="text-align:center; padding:120px; font-family:var(--font-serif); color:var(--text-secondary);"><div style="font-size:32px; margin-bottom:15px; animation: kids-float 2.5s ease-in-out infinite;">🔒</div>Cifrando canal y transmitiendo manuscrito líquido...</div>`;
+      container.innerHTML = `<div style="text-align:center; padding:120px; font-family:var(--font-serif); color:var(--text-secondary);"><div style="font-size:32px; margin-bottom:15px; animation: kids-float 2.5s ease-in-out infinite;">🔒</div>Cargando capítulo…</div>`;
       container.style.opacity = '1';
       
       try {
@@ -938,7 +974,9 @@ async function renderChapter(idx) {
         });
         
         if (!response.ok) {
-          throw new Error(response.status === 403 ? "Suscripción activa requerida para lectura Premium." : "Error en el servidor de streaming.");
+          const e = new Error(response.status === 403 ? 'locked' : response.status === 404 ? 'missing' : 'server');
+          e.kind = e.message;
+          throw e;
         }
         
         const chunk = await response.json();
@@ -946,8 +984,18 @@ async function renderChapter(idx) {
         ch.content = decrypted;
         console.log(`  ✦ [Streaming] Capítulo ${idx + 1} transmitido y descifrado localmente.`);
       } catch (err) {
-        console.warn("  ⚠ [Streaming Offline] Fallo de streaming en canal seguro, usando respaldo local:", err.message);
-        ch.content = ch.fallbackContent || `<p>Este capítulo no se pudo descargar del canal de streaming seguro. Por favor verifica tu suscripción o conexión a internet.</p>`;
+        console.warn("  ⚠ [Reader] No se pudo cargar el capítulo:", err.message);
+        if (err.kind === 'locked') {
+          renderLockedChapter(idx);
+          return;
+        }
+        // No se guarda en ch.content: así se reintenta la próxima vez.
+        const msg = err.kind === 'missing'
+          ? '<p>Este capítulo todavía no está disponible.</p>'
+          : '<p>No pudimos cargar este capítulo. Revisá tu conexión y volvé a intentar.</p>';
+        container.innerHTML = `<div class="chapter-heading"><h1 class="chapter-title">${escapeHtml(ch.title)}</h1></div><div class="reading-body font-${state.fontFamily}">${ch.fallbackContent ? sanitizeChapterHtml(ch.fallbackContent) : msg}</div>`;
+        container.style.opacity = '1';
+        return;
       }
     }
   }
@@ -987,7 +1035,9 @@ function renderTOC() {
   
   document.querySelectorAll('.chapter-item').forEach(el => {
     el.onclick = () => {
-      renderChapter(parseInt(el.dataset.idx));
+      const i = parseInt(el.dataset.idx);
+      if (state.isPreview) { if (i === 0) renderPreview(); else renderLockedChapter(i); }
+      else renderChapter(i);
       closeAll();
     };
   });
@@ -1016,14 +1066,17 @@ $('btn-settings').onclick = () => {
 
 $('panel-overlay').onclick = closeAll;
 $('btn-back').onclick = () => window.location.href = 'index.html';
-$('btn-prev').onclick = () => {
-  renderChapter(state.currentChapter - 1);
+function goToChapter(i) {
+  if (!state.book || i < 0 || i >= state.book.chapters.length) return;
+  if (state.isPreview) {
+    if (i === 0) renderPreview(); else renderLockedChapter(i);
+    return;
+  }
+  renderChapter(i);
   saveProgressDebounced();
-};
-$('btn-next').onclick = () => {
-  renderChapter(state.currentChapter + 1);
-  saveProgressDebounced();
-};
+}
+$('btn-prev').onclick = () => goToChapter(state.currentChapter - 1);
+$('btn-next').onclick = () => goToChapter(state.currentChapter + 1);
 
 // ── Progress & Focus Mode ────────────────────────────────────────────────────
 function updateProgress() {

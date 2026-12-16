@@ -333,9 +333,13 @@ const checkoutLimiter = rateLimit({
 // configuración. En vez de una lista de bloqueo (que siempre se queda corta
 // cuando aparece un archivo nuevo — así quedaron server.js y seed_library_ai.js
 // descargables), se sirve SOLO una lista de permitidos explícita.
-const PUBLIC_STATIC = /^\/(assets\/.+|(index|reader|agent|admin|privacy|terms)\.html|sw\.js|manifest\.json|robots\.txt|sitemap\.xml|firebase_config\.js|agent_service\.js|prompts\.js|fallback_catalog\.json|kids_fallback_catalog\.json)$/;
+const PUBLIC_STATIC = /^\/(assets\/.+|(index|reader|admin|privacy|terms)\.html|sw\.js|manifest\.json|robots\.txt|sitemap\.xml|firebase_config\.js|fallback_catalog\.json|kids_fallback_catalog\.json)$/;
+// Herramientas internas de redacción: viven en el repo para los scripts del
+// editor, pero no se sirven al público (ni siquiera bajo assets/).
+const INTERNAL_ASSETS = /^\/assets\/(js\/(agent|chapter_pipeline|prose_lint)\.js|css\/agent\.css)$/;
 const staticHandler = express.static(path.join(__dirname), { dotfiles: 'deny', index: 'index.html' });
 app.use((req, res, next) => {
+  if (INTERNAL_ASSETS.test(req.path)) return res.status(404).send('Not found');
   if (req.path === '/' || PUBLIC_STATIC.test(req.path)) return staticHandler(req, res, next);
   next();
 });
@@ -429,7 +433,8 @@ async function ensureFamilyForOwner(uid, ownerEmail) {
 // producción un error de Firestore nunca otorga acceso; en desarrollo local sí.
 async function checkPremium(decodedToken) {
   const uid = decodedToken.uid;
-  let isPremium = localPremiumUsers.has(uid) || decodedToken.email === ADMIN_EMAIL;
+  const isEditor = decodedToken.email === ADMIN_EMAIL && decodedToken.email_verified === true;
+  let isPremium = localPremiumUsers.has(uid) || isEditor;
 
   if (!isPremium) {
     try {
@@ -475,7 +480,7 @@ async function chunkAccessMiddleware(req, res, next) {
     // de una obra publicada en el catálogo (no de borradores 'obras').
     if (parseInt(req.params.index, 10) === 0) {
       const pub = await getFirestore().collection('books').doc(req.params.id).get();
-      if (pub.exists) { req.user = decoded; return next(); }
+      if (pub.exists && pub.data().hidden !== true) { req.user = decoded; return next(); }
     }
 
     const giftSnap = await getFirestore().collection('gifts').doc(`gift_${req.params.id}_${decoded.uid}`).get();
@@ -746,6 +751,10 @@ app.get('/api/book/:id/chunk/:index', chunkAccessMiddleware, async (req, res) =>
     if (!book) {
       return res.status(404).json({ error: { message: "Libro no encontrado" } });
     }
+    // Los libros ocultos del catálogo no se leen, ni con suscripción (solo el editor).
+    if (book.hidden === true && !(req.user.email === ADMIN_EMAIL && req.user.email_verified === true)) {
+      return res.status(404).json({ error: { message: "Libro no encontrado" } });
+    }
 
     let chapterText = "";
 
@@ -775,10 +784,8 @@ app.get('/api/book/:id/chunk/:index', chunkAccessMiddleware, async (req, res) =>
         chapterText = book.chapters[chIndex];
       } else if (book.chaptersArray && book.chaptersArray[chIndex]) {
         chapterText = book.chaptersArray[chIndex];
-      } else if (book.outline && book.outline.chapters && book.outline.chapters[chIndex]) {
-        // Simulación de prosa si no está redactado en base
-        chapterText = `<p>Las páginas de <em>${book.title}</em> revelaban una prosa madura y contemplativa.</p><p>El transcurso de los días en la narrativa nos recordaba el peso del tiempo y la levedad de la memoria.</p>`;
       } else {
+        // Sin texto real no se inventa nada: el lector muestra "capítulo no disponible".
         return res.status(404).json({ error: { message: "Capítulo no encontrado" } });
       }
     }
@@ -1336,7 +1343,7 @@ app.get('/api/subscription/status', verifyToken, async (req, res) => {
     const uid = req.user.uid;
     const snap = await getFirestore().collection('users').doc(uid).get();
     const d = snap.exists ? snap.data() : {};
-    const isEditor = req.user.email === ADMIN_EMAIL;
+    const isEditor = req.user.email === ADMIN_EMAIL && req.user.email_verified === true;
     const own = subscriptionActive(d);
     const viaFamily = !own && !!d.familyId && await isPremiumViaFamily(uid);
     const untilMs = d.premiumUntil && typeof d.premiumUntil.toMillis === 'function' ? d.premiumUntil.toMillis() : null;

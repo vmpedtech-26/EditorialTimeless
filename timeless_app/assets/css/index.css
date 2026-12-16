@@ -1316,8 +1316,11 @@
       .sub-plans { grid-template-columns: 1fr; }
       .testimonials-grid { grid-template-columns: 1fr; }
       .footer-grid { grid-template-columns: 1fr; gap: 28px; }
-      .nav-links, .nav-actions { display: none; }
-      #nav-toggle { display: flex; }
+      .nav-links { display: none; }
+      .nav-actions { display: flex; gap: 8px; }
+      .nav-actions #btn-join, .nav-actions #btn-install { display: none !important; }
+      #nav-toggle { display: none; }
+      #cookie-banner p { font-size: 12px !important; margin-bottom: 8px !important; }
       .hero-stats { gap: 24px; flex-wrap: wrap; }
     }
 
@@ -2061,6 +2064,9 @@
       display: none !important;
     }
     body.auth-member .guest-only {
+      display: none !important;
+    }
+    body.auth-premium .hide-if-premium {
       display: none !important;
     }
 

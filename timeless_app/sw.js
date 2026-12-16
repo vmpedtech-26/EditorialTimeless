@@ -1,26 +1,18 @@
-const CACHE_NAME = 'timeless-v4';
+const CACHE_NAME = 'timeless-v5';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
   '/reader.html',
-  '/agent.html',
   '/assets/css/reader.css',
-  '/assets/css/agent.css',
   '/assets/css/index.css',
   '/assets/js/index.js',
   '/assets/js/reader.js',
-  '/assets/js/agent.js',
   '/assets/js/crypto_utils.js',
-  '/prompts.js',
-  '/agent_service.js',
   '/firebase_config.js',
   '/assets/icon-192.png',
   '/assets/icon-512.png',
   '/assets/cover.png',
-  '/assets/cover_arquitecto.png',
-  '/assets/cover_contemplacion.png',
   '/assets/cover_memoria.png',
-  '/assets/cover_umbral.png',
   '/manifest.json',
   '/fallback_catalog.json',
   '/kids_fallback_catalog.json'

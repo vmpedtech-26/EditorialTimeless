@@ -1,4 +1,4 @@
-import { 
+import {
   auth, googleProvider, signInWithPopup, signOut, onAuthStateChanged,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile,
   sendPasswordResetEmail,
@@ -36,13 +36,13 @@ function createUniqueBookCover(b) {
   const title = b.title || 'Untitled';
   const author = b.author || 'Timeless';
   const genre = b.genre || 'General';
-  
+
   // Deterministic hash based on title
   let hash = 0;
   for (let i = 0; i < title.length; i++) {
     hash = title.charCodeAt(i) + ((hash << 5) - hash);
   }
-  
+
   // Custom hue mapping based on genre for visual coherence
   let baseHue = Math.abs(hash % 360);
   const genreLower = genre.toLowerCase();
@@ -57,18 +57,18 @@ function createUniqueBookCover(b) {
   } else if (genreLower.includes('novel') || genreLower.includes('sombra') || genreLower.includes('sastre')) {
     baseHue = 320 + Math.abs(hash % 50); // 320-360, 0-10 (pink/ruby/deep red)
   }
-  
+
   const hue1 = baseHue;
   const hue2 = (baseHue + 40) % 360;
-  
+
   // High-end premium gradient (dark tones)
   const bgGradient = `linear-gradient(135deg, hsl(${hue1}, 24%, 15%), hsl(${hue2}, 28%, 7%))`;
   const accentColor = `hsl(${hue1}, 50%, 70%)`;
-  
+
   // Select shape/pattern deterministically
   const patternType = Math.abs((hash >> 4) % 5);
   let patternHtml = '';
-  
+
   if (patternType === 0) {
     // Concentric rings
     patternHtml = `
@@ -113,7 +113,7 @@ function createUniqueBookCover(b) {
       <circle cx="100" cy="135" r="40" fill="none" stroke="${accentColor}" stroke-width="0.5" opacity="0.08"/>
     `;
   }
-  
+
   // Title wrap
   let titleLines = [];
   const words = title.split(' ');
@@ -128,12 +128,12 @@ function createUniqueBookCover(b) {
   });
   if (currentLine) titleLines.push(currentLine.trim());
   titleLines = titleLines.slice(0, 3);
-  
+
   let textYStart = 72;
   if (titleLines.length === 1) textYStart = 85;
   else if (titleLines.length === 2) textYStart = 78;
-  
-  const titleSvgHtml = titleLines.map((line, idx) => 
+
+  const titleSvgHtml = titleLines.map((line, idx) =>
     `<text x="50%" y="${textYStart + idx * 18}" text-anchor="middle" fill="#F4F0EA" font-family="'Playfair Display', Georgia, serif" font-size="12" font-weight="600" letter-spacing="0.25">${line}</text>`
   ).join('');
 
@@ -141,14 +141,14 @@ function createUniqueBookCover(b) {
     <div class="dynamic-book-cover" style="width:100%; height:100%; position:relative; background:${bgGradient}; border: 1px solid rgba(255,255,255,0.08); box-sizing:border-box; overflow:hidden; border-radius:6px; user-select:none;">
       <div style="position:absolute; left:0; top:0; bottom:0; width:10px; background:linear-gradient(90deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0) 100%); z-index:5;"></div>
       <div style="position:absolute; inset:8px; border:1px solid ${accentColor}; opacity:0.12; z-index:3;"></div>
-      
+
       <svg style="position:absolute; inset:0; width:100%; height:100%; z-index:2;" viewBox="0 0 200 280">
         ${patternHtml}
         <text x="50%" y="32" text-anchor="middle" fill="${accentColor}" font-family="'Inter', sans-serif" font-size="7.5" font-weight="600" letter-spacing="3" opacity="0.8">T I M E L E S S</text>
         <line x1="35" y1="40" x2="165" y2="40" stroke="${accentColor}" stroke-width="0.5" opacity="0.25"/>
-        
+
         ${titleSvgHtml}
-        
+
         <line x1="60" y1="210" x2="140" y2="210" stroke="${accentColor}" stroke-width="0.5" opacity="0.25"/>
         <text x="50%" y="228" text-anchor="middle" fill="#D4AF37" font-family="'Lora', serif" font-size="8.5" font-style="italic" font-weight="500">${author}</text>
         <text x="50%" y="252" text-anchor="middle" fill="${accentColor}" font-family="'Inter', sans-serif" font-size="6" font-weight="600" letter-spacing="1.5" opacity="0.75">${genre.toUpperCase()}</text>
@@ -229,7 +229,7 @@ function renderBooksGrid(books, offlineIds = new Set()) {
             </div>
             <div class="book-card-genre">${b.genre}</div>
             <div class="book-card-title">${b.title}</div>
-            <div class="book-card-author">${b.author || 'Timeless Agent'}</div>
+            <div class="book-card-author">${b.author || 'Timeless Editorial'}</div>
           </div>
         `;
       }).join('')}
@@ -247,12 +247,14 @@ function renderNetflixRows(books, offlineIds = new Set()) {
   const recs = books.filter(b => b.badge === 'excl' && b.badgeText === 'Recomendado');
   const ficcion = books.filter(b => b.cat === 'ficcion' || b.genre?.toLowerCase().includes('ficción') || b.genre?.toLowerCase().includes('novela'));
   const ensayo = books.filter(b => b.cat === 'ensayo' || b.genre?.toLowerCase().includes('ensayo') || b.genre?.toLowerCase().includes('filosofía'));
-  
+
+  const thriller = books.filter(b => b.cat === 'thriller' && !ficcion.some(f => f.id === b.id));
   const kidsIds = new Set(books.filter(b => b.cat === 'kids').map(b => b.id));
-  const others = books.filter(b => 
-    b.cat !== 'ficcion' && 
-    b.cat !== 'ensayo' && 
-    b.cat !== 'kids' && 
+  const others = books.filter(b =>
+    b.cat !== 'ficcion' &&
+    b.cat !== 'ensayo' &&
+    b.cat !== 'thriller' &&
+    b.cat !== 'kids' &&
     !kidsIds.has(b.id) &&
     !recs.map(r => r.id).includes(b.id) &&
     !ficcion.map(f => f.id).includes(b.id) &&
@@ -261,16 +263,17 @@ function renderNetflixRows(books, offlineIds = new Set()) {
 
   const rows = [
     { title: 'Recomendados para ti', books: recs },
-    { title: 'Ficción & Novela', books: ficcion },
-    { title: 'Ensayos & Filosofía', books: ensayo },
-    { title: 'Otros Temas & Desarrollo', books: others }
+    { title: 'Ficción y novela', books: ficcion },
+    { title: 'Thriller y suspenso', books: thriller },
+    { title: 'Ensayo', books: ensayo },
+    { title: 'Más para leer', books: others }
   ];
 
   let html = '';
 
   rows.forEach((row) => {
     if (!row.books || row.books.length === 0) return;
-    
+
     const uniqueRowBooks = [];
     const seenIds = new Set();
     row.books.forEach(b => {
@@ -334,26 +337,26 @@ function renderNetflixRows(books, offlineIds = new Set()) {
 function renderKidsGrid(books, offlineIds = new Set()) {
   const kidsGrid = document.getElementById('kids-grid');
   if (!kidsGrid) return;
-  
+
   if (!books.length) {
     kidsGrid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--ink-faint);">Estamos preparando nuevas historias para esta sección.</div>';
     return;
   }
-  
+
   kidsGrid.innerHTML = books.map((b, i) => {
     const isDownloaded = offlineIds.has(b.id);
     const accent = b.coverAccent || '#d5e3f0';
     const accentMuted = b.coverAccentMuted || '#a4c2db';
     const age = b.ageBadge || '4-8 años';
     const col = b.collectionTitle || 'COLECCIÓN INFANTIL';
-    
+
     const isEmoji = b.cover && !b.cover.startsWith('assets') && !b.cover.startsWith('http') && !b.cover.includes('/');
     const coverHtml = isEmoji
       ? `<div class="kids-card-cover-placeholder" style="width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding-top:44px; box-sizing:border-box; background:linear-gradient(135deg, ${accent}, ${accentMuted});">
           <div style="font-size: 52px; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.25));">${b.cover}</div>
          </div>`
       : `<img src="${b.cover}" alt="${b.title}" loading="lazy" />`;
-      
+
     return `
       <div class="kids-card reveal reveal-delay-${(i % 4) + 1}" data-book-id="${b.id}">
         <div class="kids-card-cover" style="--cover-accent: ${accent}; --cover-accent-muted: ${accentMuted};">
@@ -386,7 +389,7 @@ function renderKidsGrid(books, offlineIds = new Set()) {
       </div>
     `;
   }).join('');
-  
+
   document.querySelectorAll('.kids-card.reveal').forEach(el => observer.observe(el));
 }
 
@@ -405,7 +408,7 @@ async function fetchLibrary(category = 'all') {
   if (container) {
     container.innerHTML = '<div style="text-align: center; padding: 60px; color: var(--ink-faint);">Sincronizando biblioteca…</div>';
   }
-  
+
   // 1. Obtener IDs descargados desde IndexedDB para mostrar badges y controlar visibilidad de pill
   let offlineIds = new Set();
   try {
@@ -427,10 +430,10 @@ async function fetchLibrary(category = 'all') {
     try {
       const offlineBooks = await getOfflineBooks();
       BOOK_CATALOG = offlineBooks;
-      
+
       const kidsBooks = offlineBooks.filter(b => b.cat === 'kids');
       renderKidsGrid(kidsBooks, offlineIds);
-      
+
       const filtered = offlineBooks.filter(b => b.cat !== 'kids');
       renderBooksGrid(filtered, offlineIds);
       return;
@@ -468,9 +471,9 @@ async function fetchLibrary(category = 'all') {
     if (currentUser) {
       const uq = query(collection(db, 'obras'), where('userId', '==', currentUser.uid));
       const userSnap = await getDocs(uq);
-      const userBooks = userSnap.docs.map(d => ({ 
-        id: d.id, 
-        ...d.data(), 
+      const userBooks = userSnap.docs.map(d => ({
+        id: d.id,
+        ...d.data(),
         cover: d.data().cover || 'assets/cover.png',
         badge: 'new',
         badgeText: 'Mi Obra'
@@ -481,9 +484,8 @@ async function fetchLibrary(category = 'all') {
     if (books.length === 0 && !hadEditorial) {
       books = [...FALLBACK_BOOKS, ...KIDS_FALLBACK_BOOKS];
     }
-    // Las tarjetas infantiles estáticas (kid1…kid_s15) no tienen texto en ningún lado:
-    // solo se muestran cuando no hay catálogo en Firestore (modo sin conexión).
-    
+    // Los catálogos de respaldo solo traen la ficha de los libros publicados (sin texto).
+
     // Obtener recomendaciones personalizadas si hay usuario logueado (Pilar 3)
     if (currentUser && category === 'all') {
       try {
@@ -495,10 +497,10 @@ async function fetchLibrary(category = 'all') {
           const recsBooks = await recsRes.json();
           if (recsBooks.length > 0) {
             // Prepend recommended books with a custom badge
-            const recsWithBadge = recsBooks.map(b => ({ 
-              ...b, 
-              badge: 'excl', 
-              badgeText: 'Recomendado' 
+            const recsWithBadge = recsBooks.map(b => ({
+              ...b,
+              badge: 'excl',
+              badgeText: 'Recomendado'
             }));
             const recIds = new Set(recsWithBadge.map(b => b.id));
             books = [...recsWithBadge, ...books.filter(b => !recIds.has(b.id))];
@@ -508,8 +510,16 @@ async function fetchLibrary(category = 'all') {
         console.warn("No se pudieron obtener recomendaciones del servidor:", err.message);
       }
     }
-    
+
     BOOK_CATALOG = books;
+
+    // Solo se ofrecen las categorías que tienen libros (sin estantes vacíos).
+    document.querySelectorAll('.cat-pill[data-cat]').forEach(pill => {
+      const cat = pill.dataset.cat;
+      if (cat === 'all' || cat === 'descargados') return;
+      const has = books.some(b => b.cat !== 'kids' && (b.cat === cat || b.genre?.toLowerCase().includes(cat)));
+      pill.style.display = has ? '' : 'none';
+    });
 
     // Renderizar sección Kids dinámica
     const kidsBooks = books.filter(b => b.cat === 'kids');
@@ -523,23 +533,11 @@ async function fetchLibrary(category = 'all') {
     }
 
   } catch (error) {
-    console.error("Error fetching library, trying local cache:", error);
-    if (FALLBACK_BOOKS.length === 0) {
-      try {
-        const [fRes, kRes] = await Promise.all([
-          fetch('/fallback_catalog.json').then(r => r.json()),
-          fetch('/kids_fallback_catalog.json').then(r => r.json())
-        ]);
-        FALLBACK_BOOKS.push(...fRes);
-        KIDS_FALLBACK_BOOKS.push(...kRes);
-      } catch (e) {}
-    }
-    BOOK_CATALOG = [...FALLBACK_BOOKS, ...KIDS_FALLBACK_BOOKS];
-    if (category === 'all') {
-      renderNetflixRows(BOOK_CATALOG, offlineIds);
-    } else {
-      const filtered = FALLBACK_BOOKS.filter(b => b.cat === category || b.genre?.toLowerCase().includes(category));
-      renderBooksGrid(filtered, offlineIds);
+    console.error("Error al cargar la biblioteca:", error);
+    // No se muestra un catálogo de respaldo: si la base no responde, se dice y se ofrece reintentar.
+    if (container) {
+      container.innerHTML = '<div style="text-align: center; padding: 60px; color: var(--ink-faint);">No pudimos cargar la biblioteca. <button type="button" id="btn-retry-library" style="background:none;border:none;color:var(--gold);text-decoration:underline;cursor:pointer;font:inherit;">Reintentar</button></div>';
+      document.getElementById('btn-retry-library')?.addEventListener('click', () => fetchLibrary(category));
     }
   }
 }
@@ -643,65 +641,18 @@ btnGoogle.addEventListener('click', async () => {
   }
 });
 
-// Inject Developer Bypass Button in localhost to avoid being blocked by Firebase configuration
-if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-  const authOptions = document.querySelector('.auth-options');
-  if (authOptions) {
-    const bypassBtn = document.createElement('button');
-    bypassBtn.className = 'btn-ghost';
-    bypassBtn.style.width = '100%';
-    bypassBtn.style.marginTop = '10px';
-    bypassBtn.style.borderColor = 'var(--gold)';
-    bypassBtn.style.color = 'var(--gold)';
-    bypassBtn.style.display = 'flex';
-    bypassBtn.style.alignItems = 'center';
-    bypassBtn.style.justifyContent = 'center';
-    bypassBtn.style.gap = '8px';
-    bypassBtn.innerHTML = `
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:14px;height:14px;"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      Acceso Desarrollador (Matias)
-    `;
-    bypassBtn.addEventListener('click', async () => {
-      if (errorContainer) errorContainer.textContent = 'Iniciando sesión de prueba...';
-      try {
-        try {
-          await signInWithEmailAndPassword(auth, 'matiaseorejas@gmail.com', 'developer123');
-          console.log("  ✦ [Auth] Bypass de desarrollo completado: Login exitoso.");
-        } catch (loginErr) {
-          if (loginErr.code === 'auth/user-not-found' || loginErr.code === 'auth/invalid-credential' || loginErr.code === 'auth/wrong-password') {
-            console.log("  ✦ [Auth] Cuenta de prueba no existe o clave desactualizada. Registrando...");
-            await createUserWithEmailAndPassword(auth, 'matiaseorejas@gmail.com', 'developer123');
-            if (auth.currentUser) {
-              await updateProfile(auth.currentUser, { displayName: 'Matias Orejas' });
-            }
-            console.log("  ✦ [Auth] Bypass de desarrollo completado: Registro y Login exitosos.");
-          } else {
-            throw loginErr;
-          }
-        }
-        if (authModal) authModal.classList.remove('visible');
-        if (errorContainer) errorContainer.textContent = '';
-      } catch (bypassErr) {
-        console.error("Bypass Error:", bypassErr);
-        if (errorContainer) errorContainer.textContent = `Error en acceso local: ${bypassErr.message}`;
-      }
-    });
-    authOptions.appendChild(bypassBtn);
-  }
-}
-
 // Switch between Login and Sign Up mode
 if (btnSwitchAuth) {
   btnSwitchAuth.addEventListener('click', (e) => {
     e.preventDefault();
     isSignUp = !isSignUp;
     if (errorContainer) errorContainer.textContent = ''; // clear errors
-    
+
     if (isSignUp) {
       authTitle.textContent = 'Crear cuenta Timeless';
-      authSubtitle.textContent = 'Únete a la experiencia de lectura premium';
+      authSubtitle.textContent = 'Creá tu cuenta y leé gratis el primer capítulo';
       authSubmitBtn.textContent = 'Registrarse';
-      authFooter.innerHTML = '¿Ya tienes cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Inicia sesión</button>';
+      authFooter.innerHTML = '¿Ya tenés cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Iniciá sesión</button>';
       // Re-bind listener to new dynamically created button
       document.getElementById('btn-switch-auth').addEventListener('click', switchModeHandler);
     } else {
@@ -716,9 +667,9 @@ function switchModeHandler(e) {
   if (errorContainer) errorContainer.textContent = '';
   if (isSignUp) {
     authTitle.textContent = 'Crear cuenta Timeless';
-    authSubtitle.textContent = 'Únete a la experiencia de lectura premium';
+    authSubtitle.textContent = 'Creá tu cuenta y leé gratis el primer capítulo';
     authSubmitBtn.textContent = 'Registrarse';
-    authFooter.innerHTML = '¿Ya tienes cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Inicia sesión</button>';
+    authFooter.innerHTML = '¿Ya tenés cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Iniciá sesión</button>';
     document.getElementById('btn-switch-auth').addEventListener('click', switchModeHandler);
   } else {
     resetToLogin();
@@ -727,9 +678,9 @@ function switchModeHandler(e) {
 
 function resetToLogin() {
   authTitle.textContent = 'Bienvenido a Timeless';
-  authSubtitle.textContent = 'Accede a la colección exclusiva';
+  authSubtitle.textContent = 'Entrá para leer el catálogo';
   authSubmitBtn.textContent = 'Entrar';
-  authFooter.innerHTML = '¿No tienes cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Regístrate</button>';
+  authFooter.innerHTML = '¿No tenés cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Registrate</button>';
   document.getElementById('btn-switch-auth').addEventListener('click', switchModeHandler);
 }
 
@@ -775,19 +726,19 @@ if (authForm) {
   authForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (errorContainer) errorContainer.textContent = '';
-    
+
     const email = document.getElementById('auth-email').value.trim();
     const password = document.getElementById('auth-pass').value.trim();
-    
+
     if (!email || !password) {
       if (errorContainer) errorContainer.textContent = 'Por favor, completa todos los campos.';
       return;
     }
-    
+
     const originalText = authSubmitBtn.textContent;
     authSubmitBtn.textContent = 'Procesando...';
     authSubmitBtn.disabled = true;
-    
+
     try {
       if (isSignUp) {
         // Sign Up / Register
@@ -932,7 +883,7 @@ onAuthStateChanged(auth, async (user) => {
     if (btnAdmin) {
       btnAdmin.style.display = user.email === 'matiaseorejas@gmail.com' ? 'flex' : 'none';
     }
-    
+
     // Guardar token JWT en IndexedDB para Background Sync (Pilar 2)
     try {
       const token = await user.getIdToken();
@@ -941,7 +892,7 @@ onAuthStateChanged(auth, async (user) => {
     } catch (tokenErr) {
       console.warn("No se pudo guardar el token JWT en IndexedDB:", tokenErr.message);
     }
-    
+
     // El estado premium lo decide el servidor (vencimiento, familia, regalos de
     // editor): el navegador ya no replica esa lógica leyendo Firestore.
     try {
@@ -963,18 +914,21 @@ onAuthStateChanged(auth, async (user) => {
       }
     }
 
+    // Los planes se ocultan a quien ya lee todo, salvo que esté por vencer (para renovar).
+    document.body.classList.toggle('auth-premium', isPremiumUser && !(subscriptionStatus && subscriptionStatus.expiringSoon));
+
     // Fetch library only when authenticated
     fetchLibrary(currentCat);
     if (typeof window.__tryJoinFamilyFromUrl === 'function') window.__tryJoinFamilyFromUrl();
   } else {
     // Toggle body classes for guest view
-    document.body.classList.remove('auth-member');
+    document.body.classList.remove('auth-member', 'auth-premium');
     document.body.classList.add('auth-guest');
 
     if(authBtns) authBtns.style.display = 'flex';
     if(userProf) userProf.classList.remove('visible');
     if (btnAdmin) btnAdmin.style.display = 'none';
-    
+
     // Clear library content to save reads on guest loads
     const container = document.getElementById('library-content');
     if (container) container.innerHTML = '';
@@ -1002,7 +956,7 @@ function selectPlan(planId, element, title, price, period) {
   if (element) element.classList.add('selected');
   selectedPlan = { id: planId, title, price, period };
   if (subCtaBtn) {
-    subCtaBtn.textContent = `Iniciar Suscripción ${planId === 'annual' ? 'Anual' : planId === 'monthly' ? 'Mensual' : 'Familiar'} - $${price}`;
+    subCtaBtn.textContent = `Suscribirme al plan ${planId === 'annual' ? 'Anual' : planId === 'monthly' ? 'Mensual' : 'Familiar'}: US$${price}`;
   }
 }
 
@@ -1024,11 +978,11 @@ if (planFamily) {
 }
 
 if (subCtaBtn) {
-  subCtaBtn.textContent = `Iniciar Suscripción Anual - $89`;
-  
+  subCtaBtn.textContent = `Suscribirme al plan Anual: US$89`;
+
   subCtaBtn.addEventListener('click', async () => {
     if (!currentUser) { authModal.classList.add('visible'); return; }
-    
+
     const originalText = subCtaBtn.textContent;
     subCtaBtn.textContent = 'Procesando...';
     subCtaBtn.disabled = true;
@@ -1037,16 +991,16 @@ if (subCtaBtn) {
       const token = await currentUser.getIdToken();
       const response = await fetch('/api/create-checkout-session', {
         method: 'POST',
-        headers: { 
+        headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           planId: selectedPlan.id,
           items: [{ title: selectedPlan.title, quantity: 1, unit_price: selectedPlan.price }]
         })
       });
-      
+
       const session = await response.json();
       if (response.ok && session.url) {
         window.location.href = session.url;
@@ -1253,20 +1207,20 @@ window.openBookModal = function(bookId) {
       const dlText = document.getElementById('dl-text');
       dlBtn.disabled = true;
       if (dlText) dlText.textContent = 'Descargando...';
-      
+
       try {
         const token = await currentUser.getIdToken();
         const chaptersCount = book.chapters ? (Array.isArray(book.chapters) ? book.chapters.length : Number(book.chapters)) : 5;
         const downloadedChapters = [];
         const outlineChapters = book.outline?.chapters || book.chapters || [];
-        
+
         for (let idx = 0; idx < chaptersCount; idx++) {
           const res = await fetch(`/api/book/${book.id}/chunk/${idx}`, {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           if (!res.ok) throw new Error(`Fallo en el capítulo ${idx+1}`);
           const chunk = await res.json();
-          
+
           downloadedChapters.push({
             id: idx + 1,
             title: (outlineChapters[idx] && outlineChapters[idx].title) || `Capítulo ${idx + 1}`,
@@ -1275,12 +1229,12 @@ window.openBookModal = function(bookId) {
             encryptedContent: chunk.data,
             iv: chunk.iv
           });
-          
+
           if (dlText) {
             dlText.textContent = `Descargando... ${Math.round(((idx + 1) / chaptersCount) * 100)}%`;
           }
         }
-        
+
         const offlineBookData = {
           id: book.id,
           title: book.title,
@@ -1290,7 +1244,7 @@ window.openBookModal = function(bookId) {
           genre: book.genre,
           chapters: downloadedChapters
         };
-        
+
         await saveBookOffline(book.id, offlineBookData, "offline_license_token_valid");
 
         // Guardar el salt de DRM localmente: sin esto, el lector no puede
@@ -1320,7 +1274,7 @@ window.openBookModal = function(bookId) {
 // ── AUTOMATIC SUBSCRIPTION CONVERSION FUNNEL ────────────────────────────────
 window.addEventListener('DOMContentLoaded', () => {
   const urlParams = new URLSearchParams(window.location.search);
-  
+
   if (urlParams.get('checkout') === 'success') {
     const note = document.createElement('div');
     note.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:9999;max-width:320px;padding:16px 20px;border-radius:8px;background:rgba(22,20,17,0.95);border:1px solid #C9A96E;color:#fff;font-size:13px;line-height:1.5;';
@@ -1332,7 +1286,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   if (urlParams.get('checkout') === 'success_sandbox') {
     isPremiumUser = true;
-    
+
     // Crear toast con estilo premium
     const toast = document.createElement('div');
     toast.style.position = 'fixed';
@@ -1353,7 +1307,7 @@ window.addEventListener('DOMContentLoaded', () => {
     toast.style.transform = 'translateY(100px)';
     toast.style.opacity = '0';
     toast.style.backdropFilter = 'blur(8px)';
-    
+
     toast.innerHTML = `
       <span style="color:#C9A96E; font-size:20px;">✨</span>
       <div>
@@ -1361,30 +1315,28 @@ window.addEventListener('DOMContentLoaded', () => {
         <div style="font-size:12px; opacity:0.85;">Tu membresía está activa. Disfruta de la lectura ilimitada.</div>
       </div>
     `;
-    
+
     document.body.appendChild(toast);
     setTimeout(() => {
       toast.style.transform = 'translateY(0)';
       toast.style.opacity = '1';
     }, 100);
-    
+
     setTimeout(() => {
       toast.style.transform = 'translateY(100px)';
       toast.style.opacity = '0';
       setTimeout(() => toast.remove(), 500);
     }, 6000);
-    
+
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   if (urlParams.get('action') === 'subscribe') {
+    // Desde el lector: se muestran los planes para elegir; el pago nunca arranca solo.
     setTimeout(() => {
-      if (currentUser) {
-        document.getElementById('sub-cta-btn')?.click();
-      } else {
-        document.getElementById('auth-modal')?.classList.add('visible');
-      }
+      document.getElementById('subscription')?.scrollIntoView({ behavior: 'smooth' });
     }, 800);
+    window.history.replaceState({}, document.title, window.location.pathname);
   }
 
   // PWA Offline Status Handler
@@ -1393,7 +1345,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (navigator.onLine) {
       document.body.classList.remove('is-offline');
       if (banner) banner.style.display = 'none';
-      
+
       // Si la categoría era 'descargados' y volvimos online, restablecer a 'all' si hay usuario logueado
       if (currentCat === 'descargados') {
         const pillAll = document.querySelector('.cat-pill[data-cat="all"]');
@@ -1404,7 +1356,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } else {
       document.body.classList.add('is-offline');
       if (banner) banner.style.display = 'flex';
-      
+
       // Forzar visualización de descargados si hay usuario logueado
       const pillDescargados = document.getElementById('pill-descargados');
       if (pillDescargados && currentUser) {
@@ -1416,7 +1368,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   window.addEventListener('online', updateOnlineStatus);
   window.addEventListener('offline', updateOnlineStatus);
-  
+
   // Botón de Arrepentimiento Integration (Gobernanza)
   const btnArrepentimiento = document.getElementById('btn-arrepentimiento');
   const modalArrepentimiento = document.getElementById('arrepentimiento-modal');
@@ -1586,7 +1538,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (!data.inFamily) {
         familyModalBody.innerHTML = `
           <p>No formás parte de ningún Plan Familiar todavía.</p>
-          <p style="opacity:0.7;">Suscribite al <strong>Plan Familiar</strong> ($18/mes, hasta 6 cuentas) para invitar a tu familia, o pedile a quien ya tenga uno que te invite.</p>
+          <p style="opacity:0.7;">Suscribite al <strong>Plan Familiar</strong> (US$18 por 31 días, hasta 6 cuentas) para invitar a tu familia, o pedile a quien ya tenga uno que te invite.</p>
         `;
         return;
       }
@@ -1725,10 +1677,10 @@ window.addEventListener('DOMContentLoaded', () => {
         // Switch auth modal to registration mode
         isSignUp = true;
         if (authTitle) authTitle.textContent = 'Crear cuenta Timeless';
-        if (authSubtitle) authSubtitle.textContent = 'Únete a la experiencia de lectura premium';
+        if (authSubtitle) authSubtitle.textContent = 'Creá tu cuenta y leé gratis el primer capítulo';
         if (authSubmitBtn) authSubmitBtn.textContent = 'Registrarse';
         if (authFooter) {
-          authFooter.innerHTML = '¿Ya tienes cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Inicia sesión</button>';
+          authFooter.innerHTML = '¿Ya tenés cuenta? <button id="btn-switch-auth" style="background:none; border:none; color:var(--gold); font-weight:600; cursor:pointer; text-decoration:underline;">Iniciá sesión</button>';
           const switchBtn = document.getElementById('btn-switch-auth');
           if (switchBtn) switchBtn.addEventListener('click', switchModeHandler);
         }
@@ -1743,9 +1695,9 @@ window.addEventListener('DOMContentLoaded', () => {
   function initDownloadAnimation() {
     const statusText = document.getElementById('download-status-text');
     const progressFill = document.getElementById('download-progress-fill');
-    
+
     if (!statusText || !progressFill) return;
-    
+
     let progress = 0;
     let stage = 0; // 0 = downloading, 1 = completed, 2 = reset wait, 3 = waiting
 
@@ -1798,7 +1750,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
 function init3DTilt() {
   const cards = document.querySelectorAll('.tilt-card-3d');
-  
+
   cards.forEach(card => {
     card.addEventListener('mousemove', e => {
       if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -1806,17 +1758,17 @@ function init3DTilt() {
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
-      
+
       const xc = rect.width / 2;
       const yc = rect.height / 2;
-      
+
       const angleX = (yc - y) / 14;
       const angleY = (x - xc) / 14;
-      
+
       card.style.transform = `perspective(1000px) rotateX(${angleX}deg) rotateY(${angleY}deg) scale3d(1.02, 1.02, 1.02)`;
       card.style.transition = 'transform 0.08s ease-out';
     });
-    
+
     card.addEventListener('mouseleave', () => {
       card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
       card.style.transition = 'transform 0.5s ease-out';
@@ -1826,13 +1778,13 @@ function init3DTilt() {
 
 function initFaqAccordion() {
   const triggers = document.querySelectorAll('.faq-trigger');
-  
+
   triggers.forEach(trigger => {
     trigger.addEventListener('click', () => {
       const row = trigger.parentElement;
       const content = row.querySelector('.faq-content');
       const isActive = row.classList.contains('active');
-      
+
       document.querySelectorAll('.faq-row').forEach(r => {
         if (r !== row) {
           r.classList.remove('active');
@@ -1856,18 +1808,18 @@ function initParticles() {
   const canvas = document.getElementById('particles-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
-  
+
   let width = canvas.width = window.innerWidth;
   let height = canvas.height = window.innerHeight;
-  
+
   window.addEventListener('resize', () => {
     width = canvas.width = window.innerWidth;
     height = canvas.height = window.innerHeight;
   });
-  
+
   const particleCount = 40;
   const particles = [];
-  
+
   for (let i = 0; i < particleCount; i++) {
     particles.push({
       x: Math.random() * width,
@@ -1878,42 +1830,42 @@ function initParticles() {
       alpha: Math.random() * 0.45 + 0.15
     });
   }
-  
+
   let scrollY = window.scrollY;
   window.addEventListener('scroll', () => {
     scrollY = window.scrollY;
   }, { passive: true });
-  
+
   function draw() {
     ctx.clearRect(0, 0, width, height);
-    
+
     particles.forEach(p => {
       ctx.beginPath();
       const currentY = (p.y - scrollY * (p.r * 0.12)) % height;
       const adjustedY = currentY < 0 ? height + currentY : currentY;
-      
+
       ctx.arc(p.x, adjustedY, p.r, 0, Math.PI * 2, true);
       ctx.fillStyle = `rgba(201, 169, 110, ${p.alpha})`;
       ctx.fill();
-      
+
       p.y -= p.vy;
       p.x += p.vx;
-      
+
       if (p.y < 0) p.y = height;
       if (p.x < 0) p.x = width;
       if (p.x > width) p.x = 0;
     });
-    
+
     requestAnimationFrame(draw);
   }
-  
+
   draw();
 }
 
 function populateHeroCurtain() {
   const curtain = document.getElementById('hero-curtain');
   if (!curtain) return;
-  
+
   const fetchCurtain = async () => {
     try {
       const [fRes, kRes] = await Promise.all([
@@ -1929,7 +1881,7 @@ function populateHeroCurtain() {
 
   function renderCurtain(books) {
     if (books.length === 0) return;
-    
+
     let html = '';
     // We want 28 items in the grid
     for (let i = 0; i < 28; i++) {
