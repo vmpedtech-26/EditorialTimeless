@@ -87,7 +87,8 @@
       "obstacle": "Ortubia llega antes de hora y la escalera ya no está",
       "turn": "Ortubia sabe que Néstor vio la catorce",
       "hook": "Ortubia, abajo, con la escalera acostada en el piso, pregunta quién lo mandó a medir",
-      "narrative_function": "incidente_desencadenante"
+      "narrative_function": "incidente_desencadenante",
+      "teaser": "Un domingo, antes de que llegue nadie, el contador sube a medir."
     },
     {
       "index": 2,
@@ -102,7 +103,8 @@
       "obstacle": "El balance lo firmó Néstor",
       "turn": "Entiende que, si denuncia, el primer nombre es el suyo",
       "hook": "Zanetti le manda saludos de Delia, que ya sabe que subió, cuando Néstor no se lo contó a nadie",
-      "narrative_function": "desarrollo"
+      "narrative_function": "desarrollo",
+      "teaser": "Una cuenta en la mesa del comedor y un almuerzo en casa del presidente."
     },
     {
       "index": 3,
@@ -117,7 +119,8 @@
       "obstacle": "Páez tiene miedo",
       "turn": "El faltante viene de antes de junio",
       "hook": "En su casa hay un cajón de uva con la fotocopia de su balance firmado debajo de los racimos",
-      "narrative_function": "desarrollo"
+      "narrative_function": "desarrollo",
+      "teaser": "El antiguo encargado de bodega ahora arregla bicicletas y no quiere hablar."
     },
     {
       "index": 4,
@@ -132,7 +135,8 @@
       "obstacle": "Alguien los está borrando desde otra máquina",
       "turn": "Solo queda lo que Yanina imprimió",
       "hook": "El cursor se mueve solo desde la oficina del presidente y cierra la ventana",
-      "narrative_function": "desarrollo"
+      "narrative_function": "desarrollo",
+      "teaser": "En la casilla de la balanza hay registros de camiones que nadie recuerda."
     },
     {
       "index": 5,
@@ -147,7 +151,8 @@
       "obstacle": "La luz de la playa y el perro del sereno",
       "turn": "La familia de su mujer está adentro",
       "hook": "El que sostiene la manguera es Walter y lo saluda por su nombre",
-      "narrative_function": "crisis"
+      "narrative_function": "crisis",
+      "teaser": "Miércoles de noche, durante el turno de riego."
     },
     {
       "index": 6,
@@ -162,7 +167,8 @@
       "obstacle": "Nadie habla del tema en la mesa",
       "turn": "La casa deja de ser un lugar seguro",
       "hook": "Mirta dice que ella sabía de dónde salía la plata de su padre",
-      "narrative_function": "crisis"
+      "narrative_function": "crisis",
+      "teaser": "Un cumpleaños en familia y una conversación lavando los platos."
     },
     {
       "index": 7,
@@ -177,7 +183,8 @@
       "obstacle": "La síndica avaló tres años de mediciones sin subir",
       "turn": "Zanetti adelanta la cosecha: la primera uva entra en dos días",
       "hook": "Néstor ve la firma de Delia al pie de cada acta mientras ella echa llave a la puerta",
-      "narrative_function": "crisis"
+      "narrative_function": "crisis",
+      "teaser": "La vendimia se adelanta y queda un solo día."
     },
     {
       "index": 8,
@@ -192,7 +199,8 @@
       "obstacle": "Zanetti y la tapa abierta",
       "turn": "Zanetti deja de fingir sin decir una palabra de más",
       "hook": "La tapa se cierra sobre la pasarela y adentro queda encendida solo la pantalla del teléfono sin señal",
-      "narrative_function": "clímax"
+      "narrative_function": "clímax",
+      "teaser": "Una visita nocturna a la hilera vieja de la bodega."
     },
     {
       "index": 9,
@@ -207,7 +215,8 @@
       "obstacle": "El candado y el aire",
       "turn": "Ortubia cambia de lado",
       "hook": "Suena la bocina del primer camión en la balanza",
-      "narrative_function": "clímax"
+      "narrative_function": "clímax",
+      "teaser": "Una noche muy larga."
     },
     {
       "index": 10,
@@ -222,7 +231,8 @@
       "obstacle": "Nadie quiere mirar",
       "turn": "Ya no se puede deshacer",
       "hook": "Con el agua por los tobillos, un socio viejo le pide que cierre y Néstor no saca la mano del volante",
-      "narrative_function": "resolución"
+      "narrative_function": "resolución",
+      "teaser": "La bendición de la primera uva, con todos los socios presentes."
     }
   ]
 }

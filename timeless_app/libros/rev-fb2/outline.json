@@ -67,7 +67,8 @@
       "obstacle": "la fecha, el polvo y una memoria ajena que le interrumpe la lectura",
       "turn": "Ofelia deja de tomar agua del archivo y anota en el inventario lo que recordó",
       "hook": "Ofelia escribe en la planilla, en la columna de observaciones, «olor a jabón de cocina» y la tacha con una sola raya",
-      "narrative_function": "planteamiento"
+      "narrative_function": "planteamiento",
+      "teaser": "Una orden de inventario, cinco días de plazo y un vaso de agua de la canilla."
     },
     {
       "index": 2,
@@ -83,7 +84,8 @@
       "obstacle": "su propia incredulidad y la visita limitada de la residencia",
       "turn": "Ofelia sabe que la memoria viene de la planta y que su madre la oye",
       "hook": "Ofelia le pregunta a su madre quién es Rubén y su madre contesta que se le va a enfriar la comida",
-      "narrative_function": "incidente_desencadenante"
+      "narrative_function": "incidente_desencadenante",
+      "teaser": "Frascos rotulados en la mesa de la cocina y una visita a Las Acacias."
     },
     {
       "index": 3,
@@ -99,7 +101,8 @@
       "obstacle": "el expurgo está marcado para el viernes y Celestino no quiere hablar en voz alta",
       "turn": "Ofelia entiende que la memoria del agua es la de un operario desaparecido",
       "hook": "Celestino le da una llave de la planta y dice que la cisterna norte se limpia los jueves a la noche",
-      "narrative_function": "desarrollo"
+      "narrative_function": "desarrollo",
+      "teaser": "En la caja catorce hay un libro de 1976."
     },
     {
       "index": 4,
@@ -115,7 +118,8 @@
       "obstacle": "el vigilador, Quiroga y la memoria que la desborda",
       "turn": "Ofelia se queda con el libro y con la memoria completa de esa noche",
       "hook": "Ofelia le dice a Quiroga que el inventario está terminado salvo una caja y cierra la cartera",
-      "narrative_function": "clímax"
+      "narrative_function": "clímax",
+      "teaser": "Una visita a la planta cuando ya es de noche."
     },
     {
       "index": 5,
@@ -131,7 +135,8 @@
       "obstacle": "Quiroga la espera en el edificio y Silvia no quiere saber",
       "turn": "Ofelia ya no tiene el libro; Silvia lo tiene",
       "hook": "Silvia pone la pava en el fuego, abre el libro por la primera hoja y le pide a Ofelia que siga leyendo",
-      "narrative_function": "resolución"
+      "narrative_function": "resolución",
+      "teaser": "Vence el plazo del sótano."
     }
   ]
 }

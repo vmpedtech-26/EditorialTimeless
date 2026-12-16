@@ -24,6 +24,7 @@ no hay que inventar ni pegar prompts a mano, los scripts los arman.
 node scripts/libro_prompt.js <nombre> plan
 ```
 Escribí el JSON que pide y guardalo en `libros/<nombre>/outline.json`.
+Antes de publicar, agregá a cada capítulo del plan un campo `teaser`: una frase que el lector ve en el índice y que no revela qué pasa. El campo `arc` es la nota de escritura y no se publica.
 
 **3. Cada capítulo, en orden (1, 2, 3…).**
 ```bash

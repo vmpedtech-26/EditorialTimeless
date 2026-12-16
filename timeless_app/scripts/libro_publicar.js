@@ -28,6 +28,8 @@ const L = require('./libro_lib');
     raw.push(text);
   }
   { const { checkContinuity } = await L.lint(); const ref = JSON.stringify(outline) + JSON.stringify(enc); raw.forEach((t, k) => { const known = ref + raw.slice(0, k).join(' '); checkContinuity(t, known).filter(c => c.level === 'error').forEach(c => problems.push(`cap ${k + 1}: ${c.msg}`)); }); }
+  // El resumen de cada capítulo lo ve el lector: se publica `teaser` (sin revelar la trama), nunca `arc`.
+  if (outline.chapters.some(c => !c.teaser)) problems.push('falta el adelanto sin revelaciones (campo "teaser") en algún capítulo de outline.json');
   // Control editorial: corrección, legal, arte y aprobación del comité (ficha.json).
   const fichaPath = L.path.join(d, 'ficha.json');
   if (!L.fs.existsSync(fichaPath)) problems.push('falta ficha.json (copiala desde libros/_plantilla/ficha.json y completala tras la revisión)');
@@ -65,7 +67,7 @@ const L = require('./libro_lib');
     tagline: mk.tagline || outline.premise.split('.')[0] + '.',
     themes: mk.temas || outline.themes || [],
     previewChapter: html[0].split('\n').slice(0, 3).join('\n'),
-    outline: { title: outline.title, chapters: outline.chapters.map(c => ({ title: c.title, arc: c.arc })) },
+    outline: { title: outline.title, chapters: outline.chapters.map(c => ({ title: c.title, arc: c.teaser })) },
     ...(isKids ? { ageBadge: mk.age || pick(['4-8 años', '6-10 años', '8-12 años']), collectionTitle: enc.genreLabel.toUpperCase(), coverAccent: accent.p, coverAccentMuted: accent.s } : {}),
   };
   const replacing = typeof enc.reemplaza === 'string' && enc.reemplaza;
