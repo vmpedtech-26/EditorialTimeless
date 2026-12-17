@@ -101,11 +101,11 @@ async function adminSuite() {
     rec('Usuario inexistente (404)', r.status === 404, r.status);
     r = await ap('/api/admin/users/premium', E, { method: 'POST', body: JSON.stringify({ uid: U.attacker.uid, planId: 'courtesy', days: 5 }) });
     rec('El editor otorga premium de cortesía', r.status === 200 && !!r.body.premiumUntil, r.status);
-    r = await ap(`/api/book/${BOOK}/chunk/0`, U.attacker.token);
+    r = await ap(`/api/book/${BOOK}/chunk/1`, U.attacker.token);
     rec('Con premium otorgado la cuenta lee', r.status === 200, r.status);
     r = await ap('/api/admin/users/premium', E, { method: 'POST', body: JSON.stringify({ uid: U.attacker.uid, revoke: true }) });
     rec('El editor revoca el premium', r.status === 200, r.status);
-    r = await ap(`/api/book/${BOOK}/chunk/0`, U.attacker.token);
+    r = await ap(`/api/book/${BOOK}/chunk/1`, U.attacker.token);
     rec('Tras revocar, la cuenta ya no lee (403)', r.status === 403, r.status);
     r = await ap('/api/admin/users/premium', E, { method: 'POST', body: JSON.stringify({ uid: U.free.uid, planId: 'hack' }) });
     rec('Plan inválido al otorgar (400)', r.status === 400, r.status);
@@ -183,8 +183,17 @@ async function run() {
   // ── Lectura
   let r = await api(`/api/book/${BOOK}/chunk/0`);
   rec('Visitante sin token no lee capítulos (401)', r.status === 401, r.status);
+  r = await api(`/api/book/${BOOK}/chunk/1`, B.token);
+  rec('Cuenta gratuita no lee el capítulo 2 (403)', r.status === 403, r.status);
   r = await api(`/api/book/${BOOK}/chunk/0`, B.token);
-  rec('Cuenta gratuita no lee capítulos (403)', r.status === 403, r.status);
+  rec('Cuenta gratuita lee gratis el capítulo 1 (200)', r.status === 200 && r.body && r.body.data, r.status);
+  const hiddenSnap = await db.collection('books').where('hidden', '==', true).limit(1).get();
+  if (!hiddenSnap.empty) {
+    r = await api(`/api/book/${hiddenSnap.docs[0].id}/chunk/0`, B.token);
+    rec('Un libro oculto no se abre gratis (403)', r.status === 403, r.status);
+    r = await api(`/api/book/${hiddenSnap.docs[0].id}/chunk/0`, A.token);
+    rec('Un libro oculto no se abre ni con suscripción (404)', r.status === 404, r.status);
+  }
   r = await api(`/api/book/${BOOK}/chunk/0`, A.token);
   rec('Premium lee el capítulo (200)', r.status === 200 && r.body && r.body.data, r.status);
   const cfg = await api('/api/config', A.token), cfgAnon = await api('/api/config');
@@ -203,7 +212,7 @@ async function run() {
   rec('Estado de suscripción del premium', r.status === 200 && r.body.active === true && !!r.body.premiumUntil && r.body.daysLeft >= 30, JSON.stringify(r.body));
   r = await api('/api/subscription/status', B.token);
   rec('Estado de suscripción de la cuenta gratuita', r.status === 200 && r.body.active === false, JSON.stringify(r.body));
-  r = await api(`/api/book/${BOOK}/chunk/0`, U.expired.token);
+  r = await api(`/api/book/${BOOK}/chunk/1`, U.expired.token);
   rec('Suscripción vencida no lee (403)', r.status === 403, r.status);
   await new Promise(s => setTimeout(s, 1500));
   rec('El flag isPremium se baja al detectar el vencimiento', (await db.collection('users').doc(U.expired.uid).get()).data().isPremium === false);
@@ -220,13 +229,13 @@ async function run() {
   rec('Premium crea regalo', r.status === 200 && new RegExp(`^gift_${BOOK}_[a-f0-9]{10}$`).test(token || ''), token);
   r = await post('/api/gift/claim', A.token, { token });
   rec('No se puede reclamar el propio regalo (400)', r.status === 400, r.status);
-  r = await api(`/api/book/${BOOK}/chunk/0`, B.token);
+  r = await api(`/api/book/${BOOK}/chunk/1`, B.token);
   rec('Antes de reclamar, el destinatario no lee (403)', r.status === 403, r.status);
   r = await post('/api/gift/claim', B.token, { token });
   rec('El destinatario reclama el regalo (200)', r.status === 200 && r.body.bookId === BOOK, r.status);
-  r = await api(`/api/book/${BOOK}/chunk/0`, B.token);
+  r = await api(`/api/book/${BOOK}/chunk/1`, B.token);
   rec('Con el regalo reclamado el destinatario lee (200)', r.status === 200, r.status);
-  r = await api(`/api/book/${OTHER_BOOK}/chunk/0`, B.token);
+  r = await api(`/api/book/${OTHER_BOOK}/chunk/1`, B.token);
   rec('El regalo no abre OTRA obra (403)', r.status === 403, r.status);
   r = await post('/api/gift/claim', B.token, { token });
   rec('Reclamar dos veces es idempotente (200)', r.status === 200, r.status);
@@ -300,7 +309,7 @@ async function run() {
   rec('Titular familiar genera invitación', r.status === 200 && !!inv, r.status);
   r = await post('/api/family/join', U.member.token, { inviteId: inv });
   rec('Miembro se une a la familia', r.status === 200, r.status);
-  r = await api(`/api/book/${BOOK}/chunk/0`, U.member.token);
+  r = await api(`/api/book/${BOOK}/chunk/1`, U.member.token);
   rec('Miembro con titular vigente lee (200)', r.status === 200, r.status);
   r = await api('/api/subscription/status', U.member.token);
   rec('Estado del miembro indica acceso por familia', r.status === 200 && r.body.active === true && r.body.viaFamily === true, JSON.stringify(r.body));
@@ -311,7 +320,7 @@ async function run() {
   r = await post('/api/family/invite', U.expfamowner.token);
   const inv2 = r.body && r.body.inviteId; if (inv2) created.invites.push(inv2);
   await post('/api/family/join', U.expmember.token, { inviteId: inv2 });
-  r = await api(`/api/book/${BOOK}/chunk/0`, U.expmember.token);
+  r = await api(`/api/book/${BOOK}/chunk/1`, U.expmember.token);
   rec('Miembro de una familia con titular VENCIDO no lee (403)', r.status === 403, r.status);
 
   // ── Telemetría

@@ -299,7 +299,7 @@ async function loadOverview() {
     const rows = [
       [o.dlocalConfigured ? 'ok' : 'bad', o.dlocalConfigured ? 'Pagos (dLocal Go): credenciales cargadas' : 'Pagos (dLocal Go): FALTAN credenciales — nadie puede pagar'],
       [o.dlocalSandbox ? 'warn' : 'ok', o.dlocalSandbox ? 'Pagos en modo SANDBOX (definí DLOCAL_SANDBOX=false al usar credenciales reales)' : 'Pagos en modo producción'],
-      [o.geminiConfigured ? 'ok' : 'bad', o.geminiConfigured ? 'IA (Gemini): clave cargada' : 'IA (Gemini): FALTA la clave — el Agente Escritor no funciona'],
+      [o.geminiConfigured ? 'ok' : 'bad', o.geminiConfigured ? 'Servicio de redacción: clave cargada' : 'Servicio de redacción: FALTA la clave'],
       [o.devMode ? 'bad' : 'ok', o.devMode ? 'MODO DESARROLLO ACTIVO (TIMELESS_DEV): quitar en producción' : 'Modo desarrollo desactivado'],
       [o.pendingTickets > 0 ? 'warn' : 'ok', o.pendingTickets > 0 ? `${o.pendingTickets} solicitud(es) de arrepentimiento sin resolver` : 'Sin arrepentimientos pendientes']
     ];
